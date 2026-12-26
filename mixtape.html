@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a mixtape for you</title>
+<style>
+body{margin:0;padding:20px;background:#ffe9d6;color:#4a2c3a;font:20px/1.4 "Comic Sans MS","Chalkboard SE",cursive;text-align:center}
+main{max-width:400px;margin:auto}
+h1{font-size:32px;transform:rotate(-2deg)}
+.tape{background:#e8517e;border:4px solid #4a2c3a;border-radius:14px;padding:16px;margin:12px 0}
+.tape div{background:#fff8dc;border-radius:8px;padding:8px}
+.tape p{font-size:34px;letter-spacing:40px;margin:8px 0 0 40px;color:#fff}
+button,input{font:inherit;color:inherit;border:3px solid #4a2c3a;border-radius:14px 8px 16px 6px;background:#fff;padding:8px}
+#list button{display:block;width:100%;margin:10px 0;text-align:left;cursor:pointer}
+#note{background:#fff1a8;padding:14px;transform:rotate(1.5deg);margin:18px 0}
+a{color:#b0285a}
+body{color:#fff;min-height:100vh;background:linear-gradient(135deg,#2b1055,#d53a9d,#ff9a5a,#2b1055);background-size:400% 400%;animation:sky 14s ease infinite;overflow-x:hidden}
+@keyframes sky{50%{background-position:100% 100%}}
+h1{text-shadow:3px 3px 0 #4a2c3a;animation:bounce 2s infinite}
+@keyframes bounce{50%{transform:translateY(-8px) rotate(2deg)}}
+.tape{color:#4a2c3a;box-shadow:0 0 25px #ffd1f0}
+.tape p{display:flex;justify-content:space-around;margin:12px 0 0;letter-spacing:0;font-size:0}
+.reel{width:44px;height:44px;border-radius:50%;border:8px dashed #fff;animation:spin 3s linear infinite paused}
+.playing .reel{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+#list button{color:#4a2c3a;box-shadow:4px 4px 0 #4a2c3a;transition:.2s}
+#list button:nth-child(odd){background:#fff1a8;transform:rotate(-1.5deg)}
+#list button:nth-child(even){background:#c9f4ff;transform:rotate(1.5deg)}
+#list button:hover,#list button.on{transform:scale(1.06);background:#ffc2da}
+#note{color:#4a2c3a;border-radius:10px}
+.fly{position:fixed;bottom:-40px;pointer-events:none;animation:fly 3s ease-out forwards}
+@keyframes fly{to{transform:translateY(-105vh) rotate(40deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>a mixtape, just for you 🎧</h1>
+<div class="tape"><div id="now">tap a song</div><p><span class="reel"></span><span class="reel"></span></p></div>
+<div id="list"></div>
+<div id="note" aria-live="polite">each one has a little note</div>
+<h2>your turn!</h2>
+<label for="song">what song should I listen to?</label><br>
+<input id="song" placeholder="your song"> <button id="copy">copy</button>
+<p id="out" style="user-select:all"></p>
+</main>
+<script>
+const songs = [
+  ["Araw-Araw","Ben&Ben","☀️","Ikaw ang gusto kong makasama araw-araw."],
+  ["Pasilyo","SunKissed Lola","🌷","Kung ikaw ang kasama, panghabambuhay ang gusto ko."],
+  ["Bawat Piyesa","Munimuni","❤️","Every little thing about you makes you special."],
+  ["Tingin","Cup of Joe ft. Janine Teñoso","🥰","Hindi ko maiwasang mapatingin sa’yo."],
+  ["Mahika","Adie ft. Janine Berdin","✨","Parang mahika ang saya kapag nandiyan ka."]
+];
+const $ = id => document.getElementById(id);
+songs.forEach(([title,artist,icon,line],i) => {
+  const b = document.createElement('button');
+  b.textContent = `${i+1}. ${title} ${icon}`;
+  b.onclick = () => {
+    document.querySelector('.tape').classList.add('playing');
+    document.querySelectorAll('#list button').forEach(x => x.classList.toggle('on', x === b));
+    for(let n=0;n<14;n++) fly(icon);
+    $('now').textContent = `${title} · ${artist}`;
+    const q = encodeURIComponent(`${title} ${artist}`);
+    $('note').innerHTML = `<p>“${line}”</p><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">▶ play on YouTube</a> · <a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify</a>`;
+  };
+  $('list').appendChild(b);
+});
+function fly(icon){
+  const f = document.createElement('span');
+  f.className = 'fly';
+  f.textContent = [icon,'🎵','🎶','💖'][Math.floor(Math.random()*4)];
+  f.style.cssText = `left:${Math.random()*90}vw;font-size:${20+Math.random()*24}px;animation-delay:${Math.random()}s`;
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 4200);
+}
+$('copy').onclick = () => {
+  const s = $('song').value.trim();
+  if(!s){ $('out').textContent = 'type a song first :)'; return; }
+  const text = 'listen to this one: ' + s;
+  const manual = () => $('out').textContent = 'copy and send me: ' + text;
+  if(!navigator.clipboard) return manual();
+  navigator.clipboard.writeText(text).then(() => $('out').textContent = 'copied! paste it in our chat', manual);
+};
+</script>
+</body>
+</html>
